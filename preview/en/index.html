@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="RenamerX is a browser-based batch file renamer. No download or installation required." />
+  <title>RenamerX · Batch Rename (Preview)</title>
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem('renamerx-theme') || 'system';
+        var dark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.themeMode = m;
+      } catch (_) {}
+    })();
+  </script>
+  <script src="../language.js"></script>
+  <link rel="stylesheet" href="../styles.css?v=preview-en-1" />
+</head>
+<body ondragover="event.preventDefault()" ondrop="event.preventDefault()">
+  <a class="skip-link" href="#tool">Skip to the renaming tool</a>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="RenamerX home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 7h10M5 12h6M5 17h8" />
+          <path d="m14.5 11.5 4 4m0-4-4 4" />
+        </svg>
+      </span>
+      <span>RenamerX</span>
+      <span class="preview-pill">Preview</span>
+    </a>
+
+    <nav aria-label="Page navigation">
+      <a href="../../en/" class="hide-mobile">Live version</a>
+      <a href="../../index1.html" class="hide-mobile">Old version</a>
+      <a href="https://github.com/JohnWish1590/renamerx" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      <div class="segmented language-switcher" role="group" aria-label="Language">
+        <a id="langZh" href="../?lang=zh">中文</a>
+        <a id="langEn" class="active" href="./?lang=en">EN</a>
+      </div>
+      <div class="segmented theme-switcher" role="group" aria-label="Theme">
+        <button id="themeLight" type="button" aria-label="Light theme" title="Light">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <button id="themeDark" type="button" aria-label="Dark theme" title="Dark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 13.1A9 9 0 0 1 10.9 3.3a9 9 0 1 0 9.8 9.8Z"/></svg>
+        </button>
+        <button id="themeSystem" type="button" aria-label="Use system theme" title="System">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="pageIntro" class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <h1 id="page-title">Batch rename<span class="title-label">Browser tool</span></h1>
+        <p>Change one name. The rest follow.</p>
+      </div>
+      <div class="benefits" aria-label="Why use RenamerX">
+        <div class="benefit-item">
+          <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span>
+          <span class="benefit-text"><strong>No download</strong><span>Open and use</span></span>
+        </div>
+        <div class="benefit-item">
+          <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+          <span class="benefit-text"><strong>Rename locally</strong><span>Files never upload</span></span>
+        </div>
+        <a class="benefit-item" href="https://github.com/JohnWish1590/renamerx" target="_blank" rel="noopener">
+          <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 9-3 3 3 3m8-6 3 3-3 3m-5 3 2-12"/></svg></span>
+          <span class="benefit-text"><strong>Open source ↗</strong><span>Zero dependencies</span></span>
+        </a>
+      </div>
+    </section>
+
+    <div id="banner" class="banner" role="status" hidden></div>
+
+    <section id="tool" class="tool" aria-label="Batch renaming workspace">
+      <section id="startCard" class="start-card" aria-labelledby="start-title">
+        <div id="dropzone" class="dropzone">
+          <div class="folder-symbol" aria-hidden="true">
+            <svg viewBox="0 0 64 56">
+              <path d="M8 10h18l6 7h23a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z"/>
+              <path d="M4 24h55M32 40V29m-5 5 5-5 5 5"/>
+            </svg>
+          </div>
+          <h2 id="start-title">Drop a folder here</h2>
+          <p>Drop anywhere on the page, or choose a folder from your computer.</p>
+          <div class="start-actions">
+            <button id="pickBtn" class="primary-button" type="button">
+              Choose folder
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+            </button>
+            <button id="demoBtn" class="secondary-button" type="button">Try sample files</button>
+          </div>
+          <div class="drop-meta">
+            <span>Preview every change before anything touches disk</span>
+          </div>
+        </div>
+        <div class="empty-strip">
+          <span class="local-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Everything runs locally in your browser
+          </span>
+          <button id="pickCompatBtn" class="text-link-btn" type="button">Compatibility mode (preview only)</button>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <div class="tool-bar">
+          <div class="tool-summary">
+            <div class="folder-chip" title="Current folder">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+              <span id="folderName">No folder</span>
+            </div>
+            <span id="count" class="stat-pill" aria-live="polite">0 files</span>
+            <span id="changedPill" class="stat-pill is-accent" hidden>0 to rename</span>
+            <button id="warnPill" class="stat-pill is-warn" type="button" hidden>⚠ 0 issues</button>
+            <span id="demoPill" class="stat-pill is-demo" hidden>Sample preview (read-only)</span>
+          </div>
+
+          <div class="toolbar-controls">
+            <label id="recursiveWrap" class="toggle-chip">
+              <input type="checkbox" id="recursive" />
+              <span>Subfolders</span>
+            </label>
+            <select id="sort" class="compact-select" aria-label="Sort by">
+              <option value="name">Name</option>
+              <option value="mtime">Modified</option>
+              <option value="size">Size</option>
+            </select>
+            <select id="order" class="compact-select" aria-label="Sort order">
+              <option value="asc">Asc</option>
+              <option value="desc">Desc</option>
+            </select>
+            <button id="reselectBtn" class="quiet-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+              Change folder
+            </button>
+          </div>
+        </div>
+
+        <section class="rename-step" aria-labelledby="edit-title">
+          <div class="edit-heading">
+            <div class="edit-heading-left">
+              <label id="edit-title" for="templateInput">Change the first filename to</label>
+              <p id="templateNote" class="template-note"></p>
+            </div>
+            <button id="resetTplBtn" class="quiet-button" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>
+              Reset
+            </button>
+          </div>
+
+          <div class="template-box">
+            <input id="templateInput" name="rename-template" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. Trip_&lt;n&gt;.jpg" aria-describedby="templateNote" />
+          </div>
+
+          <div id="tagPalette" class="quick-actions" aria-label="Insert naming rules">
+            <span>Insert</span>
+            <button type="button" data-tag="&lt;n&gt;">Auto number <code>&lt;n&gt;</code></button>
+            <button type="button" data-tag="&lt;n,1&gt;">Start at <code>&lt;n,1&gt;</code></button>
+            <button type="button" data-tag="&lt;dir&gt;">Folder name <code>&lt;dir&gt;</code></button>
+            <button type="button" data-tag="Photos/&lt;n&gt;">Subfolder <code>/</code></button>
+            <button type="button" data-tag="&lt;rn,4&gt;">Random <code>&lt;rn,4&gt;</code></button>
+          </div>
+        </section>
+
+        <section class="preview-step" aria-labelledby="preview-title">
+          <div class="preview-heading">
+            <div class="preview-heading-left">
+              <h2 id="preview-title">Rename preview</h2>
+              <span class="preview-hint">Changes are highlighted; unchanged files are skipped</span>
+            </div>
+            <div class="preview-actions">
+              <button id="undoBtn" class="undo-button" type="button" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                Undo last rename
+              </button>
+              <button id="applyBtn" class="primary-button" type="button" disabled>
+                Rename files
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="tableWrap" class="table-wrap" tabindex="0" role="region" aria-label="Before and after filenames">
+            <table id="previewTable">
+              <colgroup>
+                <col class="check-col" />
+                <col class="number-col" />
+                <col />
+                <col class="arrow-col" />
+                <col />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col"><input id="selectAll" type="checkbox" checked aria-label="Select or clear all" /></th>
+                  <th scope="col">#</th>
+                  <th scope="col">Original name</th>
+                  <th scope="col" aria-label="Status"></th>
+                  <th scope="col">New name</th>
+                </tr>
+              </thead>
+              <tbody id="previewBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="tool-bottom">
+          <div class="diff-legend">
+            <span><mark class="diff-added">Added or changed</mark></span>
+            <span><mark class="diff-removed">Removed</mark></span>
+            <span><span class="diff-warn-chip">Needs fix</span></span>
+          </div>
+          <div class="bottom-right">
+            <p id="status" class="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
+      <input id="dirInput" type="file" webkitdirectory multiple hidden />
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <div class="below-tool">
+      <p>Works in Chrome and Edge on desktop</p>
+      <div class="usage-stats" aria-label="Usage statistics">
+        <span>Served <strong id="busuanzi_value_site_uv">—</strong> users</span>
+        <span>Renamed <strong id="renamed-count-top">—</strong> files</span>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span id="quoteFooter">“The beginning is the most important part of the work.” — Plato</span>
+    <span>Contact @下一站澳门</span>
+  </footer>
+
+  <div id="subModal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="subModalTitle">
+      <h2 id="subModalTitle">Subfolders found</h2>
+      <p id="subModalMsg"></p>
+      <p id="subModalHint" class="modal-hint"></p>
+      <div class="modal-actions">
+        <button id="subIncludeBtn" class="primary-button" type="button">Include subfolders</button>
+        <button id="subTopOnlyBtn" class="secondary-button" type="button">Current folder level only</button>
+        <button id="subCancelBtn" class="modal-cancel" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dropOverlay" class="drop-overlay" hidden aria-hidden="true">
+    <div>
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+      <strong>Drop to read folder</strong>
+      <span>Files stay on your device</span>
+    </div>
+  </div>
+
+  <script type="module" src="../app.js?v=preview-en-1"></script>
+</body>
+</html>

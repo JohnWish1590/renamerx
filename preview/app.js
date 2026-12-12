@@ -1,6 +1,7 @@
 // RenamerX — shared by the published tool and its previews.
 import { computeRenames, planSafeRenames, resolveTargetPath, sortFiles } from './engine.js';
 import { COUNT_API } from './config.js';
+import { seriesSample } from '../promo/sample.js';
 
 const PAGES_URL = 'https://johnwish1590.github.io/renamerx/';
 const MAX_PREVIEW = 500;
@@ -264,13 +265,11 @@ async function loadFolder(handle) {
 function loadSamplePreview() {
   state.mode = 'demo';
   state.rootHandle = null;
-  const title = ENGLISH ? 'The.Long.Season' : '漫长的季节';
-  state.rootName = title;
+  const { title, names, edited } = seriesSample(ENGLISH);
+  state.rootName = ENGLISH ? title + '.S01' : title;
   state.recursive = false;
   state.lastBatch = null;
   const now = Date.now();
-  const names = Array.from({ length: 12 }, (_, i) =>
-    title + '.E' + String(i + 1).padStart(2, '0') + '.mkv');
   state.files = names.map((name, i) => ({
     handle: null,
     name,
@@ -281,10 +280,9 @@ function loadSamplePreview() {
     selected: true,
   }));
   resetTemplate();
-  const sampleEdited = title + '.2023.E01.2160p.HDR.H265.15Mbps.mkv';
-  state.templateEdited = sampleEdited;
+  state.templateEdited = edited;
   state.dirty = true;
-  els.templateInput.value = sampleEdited;
+  els.templateInput.value = edited;
   render();
 }
 

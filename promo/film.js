@@ -1,18 +1,15 @@
 import { computeRenames } from '../preview/engine.js';
+import { seriesSample } from './sample.js';
 
 const en = document.documentElement.lang === 'en';
 const say = (zh, us) => en ? us : zh;
 const root = new URL('../', import.meta.url);
 const site = new URL(en ? 'en/' : './', root);
 const promo = new URL('promo/', root);
-const title = say('漫长的季节', 'The.Long.Season');
-const year = '2023.';
-const specs = '.2160p.HDR.H265.15Mbps';
-const files = Array.from({ length: 12 }, (_, i) => ({
-  name: title + '.E' + String(i + 1).padStart(2, '0') + '.mkv'
-}));
+const { title, year, firstEpisode, specs, names, edited } = seriesSample(en);
+const files = names.map(name => ({ name }));
 const results = computeRenames({
-  files, templateOriginal: files[0].name, templateEdited: title + '.' + year + 'E01' + specs + '.mkv'
+  files, templateOriginal: files[0].name, templateEdited: edited
 });
 const shown = results.slice(0, 5);
 const previewName = name => name.replace(year, '<mark>' + year + '</mark>')
@@ -90,7 +87,7 @@ document.body.innerHTML = `
           <div class="drop">${icon('M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5')}<strong>${say('松手，读取文件夹','Drop folder here')}</strong></div>
           <div class="editor">
             <strong>${say('把第一个文件名改成','Change the first filename to')}</strong>
-            <div class="field"><span>${title}.</span><mark id="year"></mark><span id="episode">E01</span><mark id="specs"></mark><i></i>.mkv</div>
+            <div class="field"><span>${title}.</span><mark id="year"></mark><span id="episode">${firstEpisode}</span><mark id="specs"></mark><i></i>.mkv</div>
             <div class="actions"><strong>${say('改名预览','Rename preview')}</strong><span class="apply">${say('确认改名','Rename files')} ${check}</span></div>
             <div class="list">${shown.map(r=>`
               <div class="line">

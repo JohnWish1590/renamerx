@@ -1,4 +1,4 @@
-import { computeRenames } from '../engine.js';
+import { computeRenames } from '../preview/engine.js';
 
 const en = document.documentElement.lang === 'en';
 const say = (zh, us) => en ? us : zh;
@@ -6,13 +6,17 @@ const root = new URL('../', import.meta.url);
 const site = new URL(en ? 'en/' : './', root);
 const promo = new URL('promo/', root);
 const title = say('漫长的季节', 'Northern.Sky');
-const extra = '2023.2160p.WEB-DL.';
-const clean = title + '.E01.mkv';
-const files = Array.from({ length: 24 }, (_, i) => ({
-  name: title + '.' + extra + 'E' + String(i + 1).padStart(2, '0') + '.mkv'
+const year = '2023.';
+const specs = '.2160p.HDR.H265.15Mbps';
+const files = Array.from({ length: 240 }, (_, i) => ({
+  name: title + '.E' + String(i + 1).padStart(2, '0') + '.mkv'
 }));
-const results = computeRenames({ files, templateOriginal: files[0].name, templateEdited: clean });
+const results = computeRenames({
+  files, templateOriginal: files[0].name, templateEdited: title + '.' + year + 'E01' + specs + '.mkv'
+});
 const shown = results.slice(0, 5);
+const previewName = name => name.replace(year, '<mark>' + year + '</mark>')
+  .replace(specs, '<mark>' + specs + '</mark>');
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -24,7 +28,7 @@ const replay = icon('M3 10a9 9 0 1 1 1.6 7M3 4v6h6');
 const speaker = 'M3 9h4l5-4v14l-5-4H3z';
 const video = '<i class="video">' + play + '</i>';
 const pointer = '<svg viewBox="0 0 32 37"><path d="M2 2L28 20L16 21L10 33Z" fill="#10192d" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>';
-const fileCount = say('24 个文件', '24 files');
+const fileCount = say(files.length + ' 个文件', files.length + ' files');
 const folder = '<svg class="art" viewBox="0 0 340 262" aria-hidden="true"><use href="#folder-art"/></svg>';
 const brand = '<span class="logo">R</span>RenamerX';
 
@@ -80,19 +84,19 @@ document.body.innerHTML = `
     <div class="story" aria-hidden="true">
       <h1 class="headline"></h1>
       <div class="stage">
-        <div class="stack">${shown.map((r,i) => `<div class="sheet">${video}<span>${title}.<em>${extra}</em><b>E0${i+1}</b>.mkv</span></div>`).join('')}</div>
+        <div class="stack">${shown.map(r => `<div class="sheet">${video}<span>${r.original.replace(/E\d+/, '<b>$&</b>')}</span></div>`).join('')}</div>
         <div class="window">
           <div class="bar"><span class="dots"></span><strong>RenamerX</strong><span class="total">${fileCount}</span></div>
           <div class="drop">${icon('M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5')}<strong>${say('松手，读取文件夹','Drop folder here')}</strong></div>
           <div class="editor">
             <strong>${say('把第一个文件名改成','Change the first filename to')}</strong>
-            <div class="field"><span>${title}.</span><span class="selection">${extra}</span><i></i>E01.mkv</div>
+            <div class="field"><span>${title}.</span><mark id="year"></mark><span id="episode">E01</span><mark id="specs"></mark><i></i>.mkv</div>
             <div class="actions"><strong>${say('改名预览','Rename preview')}</strong><span class="apply">${say('确认改名','Rename files')} ${check}</span></div>
             <div class="list">${shown.map(r=>`
               <div class="line">
-                <span class="old">${title}.<del>${extra}</del>${r.original.split(extra)[1]}</span>
+                <span class="old">${r.original}</span>
                 ${arrow}
-                <span class="new">${r.renamed}</span>
+                <span class="new">${previewName(r.renamed)}</span>
               </div>`).join('')}
             </div>
             <div class="cursor">${pointer}</div>
@@ -103,14 +107,14 @@ document.body.innerHTML = `
     </div>
     <div class="done" aria-hidden="true">
       <div class="tick">${check}</div>
-      <h2>${say('24 个文件，重命名完成。','24 files renamed.')}</h2>
-      <div class="cleaned">${shown.slice(0,3).map(r=>`<div>${video}${r.renamed} ${check}</div>`).join('')}</div>
+      <h2>${say('已完成 ' + results.length + ' 个文件的批量改名',results.length + ' files renamed.')}</h2>
+      <div class="cleaned">${[results[0],results[1],results.at(-1)].map(r=>`<div>${video}${r.renamed} ${check}</div>`).join('')}</div>
     </div>
     <section class="end">
       ${folder}
       <h2>RenamerX</h2>
-      <p>${say('批量重命名，从改一个开始。','Rename one. The rest follow.')}</p>
-      <div class="benefits">${say('免下载安装　·　文件不上传　·　完全开源','No installs　·　No uploads　·　Open source')}</div>
+      <p>${say('文件再多，改一次就够。','Rename once. Update thousands.')}</p>
+      <div class="benefits">${say('批量重命名工具 · 免下载安装 · 文件不上传','Batch file renaming · No installation · No uploads')}</div>
       <a class="cta" href="${site}">${say('立即体验','Try it now')} ${arrow}</a>
     </section>
     <p class="sr">${say('拖入文件夹，修改第一个文件名，预览其他文件的变化，再确认改名。','Drop a folder, edit the first filename, preview the changes, then confirm to rename your files.')}</p>
@@ -125,10 +129,10 @@ document.body.innerHTML = `
   </footer>`;
 
 const headings = [
-  say('这么多文件，一个个改？','Renaming files one by one?'),
+  say('几百个文件，还在一个个改名？','Still renaming hundreds of files by hand?'),
   say('把文件夹拖进来。','Just drop a folder.'),
-  say('改一个，全部跟着改。','Rename one. The rest follow.'),
-  say('先预览，再确认。','Preview. Then confirm.')
+  say('只改第一个文件名。','Edit just the first filename.'),
+  say('先看预览，再批量改名。','Preview the batch. Confirm once.')
 ];
 const headline = $('.headline');
 const sheets = all('.sheet');
@@ -136,7 +140,9 @@ const stage = $('.stage');
 const panel = $('.window');
 const drag = $('.folder');
 const lines = all('.line');
-const selection = $('.selection');
+const yearField = $('#year');
+const specsField = $('#specs');
+const caret = $('.field i');
 const cursor = $('.cursor');
 const apply = $('.apply');
 const end = $('.end');
@@ -155,7 +161,7 @@ function pose(el, opacity, transform = '') {
   el.style.visibility = opacity <= 0 ? 'hidden' : 'visible';
 }
 
-// All shots share a seekable clock, including the cursor and the text selection.
+// All shots share a seekable clock, including the cursor and the typed filename.
 function draw(t) {
   const scene = t<3 ? 0 : t<6 ? 1 : t<10.8 ? 2 : 3;
   if (headline.textContent !== headings[scene]) headline.textContent = headings[scene];
@@ -188,23 +194,25 @@ function draw(t) {
   pose($('.editor'),editing,`translateY(${12*(1-editing)}px)`);
   cursor.hidden = t<5 || t>=13.6;
   if(!cursor.hidden) {
-    const select = ease(t,6.98,7.9);
-    const erase = ease(t,8.12,8.48);
-    selection.style.setProperty('--selected', select*100+'%');
-    selection.style.width = (1-erase)*extra.length+'ch';
-    selection.style.opacity = 1-erase;
+    const first = t < 7.16;
+    const yearText = year.slice(0, Math.floor(part(t,6.53,7.04)*year.length));
+    const specsText = specs.slice(0, Math.floor(part(t,7.22,8.47)*specs.length));
+    if (yearField.textContent !== yearText) yearField.textContent = yearText;
+    if (specsField.textContent !== specsText) specsField.textContent = specsText;
+    const anchor = first ? yearField : specsField;
+    if (caret.previousElementSibling !== anchor) anchor.after(caret);
     const move = ease(t,10.8,12.04);
     const click = ease(t,12.1,12.2)-ease(t,12.2,12.4);
-    const x = selection.offsetLeft + selection.offsetWidth*(1-select);
-    const y = selection.offsetTop + selection.offsetHeight*.8;
+    const x = yearField.offsetLeft + 12;
+    const y = yearField.offsetTop + yearField.offsetHeight + 4;
     const dx = apply.offsetLeft + apply.offsetWidth*.8 - x;
     const dy = apply.offsetTop + apply.offsetHeight*.7 - y;
     pose(cursor,ease(t,6.1,6.65)-ease(t,12.44,12.86),
       `translate(${x+dx*move}px,${y+dy*move+Math.sin(move*Math.PI)*24}px) scale(${1-.14*click})`);
-    apply.classList.toggle('ready',t>=9.9);
+    apply.classList.toggle('ready',t>=10.1);
     apply.style.transform = `scale(${1-.06*click})`;
     lines.forEach((line,i)=>{
-      const wave = out(t,8.22+i*.31,8.87+i*.31);
+      const wave = out(t,8.48+i*.27,9.04+i*.27);
       line.style.setProperty('--wave',wave);
       line.classList.toggle('changed',wave>.06);
     });
@@ -232,8 +240,8 @@ function draw(t) {
 let audio;
 let audible = false;
 const cues = [
-  [.3,490], [.6,580], [.9,650], [3.75,450], [5.16,830], [7,510], [8.14,320],
-  ...lines.map((_,i)=>[8.34+i*.31, [523,659,784,988,1047][i]]),
+  [.3,490], [.6,580], [.9,650], [3.75,450], [5.16,830], [6.6,510], [6.85,520], [7.25,494], [7.65,554], [8.04,620],
+  ...lines.map((_,i)=>[8.54+i*.27, [523,659,784,988,1047][i]]),
   [12.16,420], [13.52,659,.34], [13.66,988,.42], [13.83,1319,.5]
 ];
 function note(hz, duration=.1) {

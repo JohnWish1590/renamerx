@@ -1,4 +1,4 @@
-// app.js — RenamerX 前端交互逻辑（独立预览版）
+// RenamerX — shared by the published tool and its previews.
 import { computeRenames, planSafeRenames, resolveTargetPath, sortFiles } from './engine.js';
 import { COUNT_API } from './config.js';
 
@@ -264,31 +264,24 @@ async function loadFolder(handle) {
 function loadSamplePreview() {
   state.mode = 'demo';
   state.rootHandle = null;
-  state.rootName = ENGLISH ? 'SciFi_Series_S01' : '三体剧集_S01';
+  const title = ENGLISH ? 'Northern.Sky' : '漫长的季节';
+  state.rootName = title;
   state.recursive = false;
   state.lastBatch = null;
   const now = Date.now();
-  const names = [
-    'Show.S01E01.2160p.HDR.WEB-DL.mkv',
-    'Show.S01E02.2160p.HDR.WEB-DL.mkv',
-    'Show.S01E03.2160p.HDR.WEB-DL.mkv',
-    'Show.S01E04.2160p.HDR.WEB-DL.mkv',
-    'Show.S01E10.2160p.HDR.WEB-DL.mkv',
-    'Show.S01E11.2160p.HDR.WEB-DL.mkv',
-  ];
+  const names = Array.from({ length: 240 }, (_, i) =>
+    title + '.E' + String(i + 1).padStart(2, '0') + '.mkv');
   state.files = names.map((name, i) => ({
     handle: null,
     name,
     dirParts: [],
-    ctime: now - (6 - i) * 3600_000,
-    mtime: now - (6 - i) * 3600_000,
+    ctime: now - (names.length - i) * 3600_000,
+    mtime: now - (names.length - i) * 3600_000,
     size: (1400 + i * 75) * 1024 * 1024,
     selected: true,
   }));
   resetTemplate();
-  const sampleEdited = ENGLISH
-    ? 'Show - S01.E01 [4K HDR].mkv'
-    : '三体 - S01.E01 [4K HDR].mkv';
+  const sampleEdited = title + '.2023.E01.2160p.HDR.H265.15Mbps.mkv';
   state.templateEdited = sampleEdited;
   state.dirty = true;
   els.templateInput.value = sampleEdited;

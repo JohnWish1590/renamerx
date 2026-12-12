@@ -5,10 +5,10 @@ const say = (zh, us) => en ? us : zh;
 const root = new URL('../', import.meta.url);
 const site = new URL(en ? 'en/' : './', root);
 const promo = new URL('promo/', root);
-const title = say('漫长的季节', 'Northern.Sky');
+const title = say('漫长的季节', 'The.Long.Season');
 const year = '2023.';
 const specs = '.2160p.HDR.H265.15Mbps';
-const files = Array.from({ length: 240 }, (_, i) => ({
+const files = Array.from({ length: 12 }, (_, i) => ({
   name: title + '.E' + String(i + 1).padStart(2, '0') + '.mkv'
 }));
 const results = computeRenames({
@@ -129,7 +129,7 @@ document.body.innerHTML = `
   </footer>`;
 
 const headings = [
-  say('几百个文件，还在一个个改名？','Still renaming hundreds of files by hand?'),
+  say('这么多文件，还在一个个改名？','Still renaming files one by one?'),
   say('把文件夹拖进来。','Just drop a folder.'),
   say('只改第一个文件名。','Edit just the first filename.'),
   say('先看预览，再批量改名。','Preview the batch. Confirm once.')

@@ -264,12 +264,12 @@ async function loadFolder(handle) {
 function loadSamplePreview() {
   state.mode = 'demo';
   state.rootHandle = null;
-  const title = ENGLISH ? 'Northern.Sky' : '漫长的季节';
+  const title = ENGLISH ? 'The.Long.Season' : '漫长的季节';
   state.rootName = title;
   state.recursive = false;
   state.lastBatch = null;
   const now = Date.now();
-  const names = Array.from({ length: 240 }, (_, i) =>
+  const names = Array.from({ length: 12 }, (_, i) =>
     title + '.E' + String(i + 1).padStart(2, '0') + '.mkv');
   state.files = names.map((name, i) => ({
     handle: null,
